@@ -3579,5 +3579,42 @@ window.PV = (function () {
     </div><!-- /help-gen -->
   </div>
 </div>
+<!-- AVISO-CIERRE -->
+<style>
+#aviso-cierre{margin:0.35rem 2rem;border:1px solid #e0a100;border-left:5px solid #e0a100;border-radius:6px;background:#fff8e1;color:#3b2f00;font-size:0.76rem;line-height:1.4}
+#aviso-cierre summary{cursor:pointer;padding:0.3rem 0.8rem;font-weight:700}
+#aviso-cierre summary span{font-weight:400;text-decoration:underline;margin-left:0.6rem}
+#aviso-cierre summary span::after{content:'Ver detalle'}
+#aviso-cierre[open] summary span::after{content:'Ocultar'}
+#aviso-cierre .cuerpo{padding:0 0.8rem 0.45rem;max-height:30vh;overflow:auto}
+#aviso-cierre p{margin:0.2rem 0}
+#aviso-cierre a{color:#3b2f00;font-weight:700}
+#aviso-cierre.solo-nota{border-color:#9ca3af;background:transparent;color:var(--text-muted);padding:0.3rem 0.9rem;font-size:0.72rem}
+</style>
+<script>
+function mostrarAvisoCierre(rbd){
+  fetch('avisos_cierre.json').then(r=>r.json()).then(A=>{
+    const a=A.col[rbd], caja=document.createElement(a?'details':'div');
+    caja.id='aviso-cierre';
+    if(!a){ caja.className='solo-nota'; caja.textContent='Cierre 2026: datos preliminares al '+A.corte+'. Los promedios de comuna y SLEP todavía no incluyen a todos los establecimientos.'; }
+    else{
+      const f=Object.entries(a.faltan), n=f.reduce((s,x)=>s+x[1].length,0), p=[];
+      const titulo=[n?(n===1?'falta 1 archivo':'faltan '+n+' archivos'):'', a.bajo.length?(a.bajo.length===1?'1 curso':a.bajo.length+' cursos')+' bajo el 80% de estudiantes evaluados':''].filter(Boolean).join(' y ');
+      if(a.pdf) p.push('<p><b>En su carpeta hay archivos PDF.</b> Para cargar los resultados necesitamos el <b>Excel</b> de resultados por estudiante de cada curso.</p>');
+      if(n) p.push('<p><b>Archivos que faltan</b></p>'+f.map(([k,v])=>'<p>'+k+': '+v.join(', ')+'</p>').join(''));
+      if(a.bajo.length){ const g={}; a.bajo.forEach(([c,s,e,m])=>(g[c]=g[c]||[]).push(s+' '+Math.round(e/m*100)+'%'));
+        p.push('<p><b>Cursos bajo el 80% de estudiantes:</b> '+Object.entries(g).map(([c,x])=>c+' ('+x.join(', ')+')').join(' · ')+'. Si evalúan a más, descarguen el Excel de nuevo y reemplácenlo.</p>'); }
+      p.push('<p>Plazo de la Agencia: <b>viernes 18 de diciembre</b>. Suba los archivos a la carpeta del enlace que recibió por correo (<a href="https://youtu.be/FffOsziybRY" target="_blank" rel="noopener">ver video de cómo hacerlo</a>). Dudas: <a href="mailto:sebastian.carcamo@edudelpino.gob.cl?subject='+encodeURIComponent('DIA Cierre 2026 - RBD '+rbd)+'">sebastian.carcamo@edudelpino.gob.cl</a></p><p><small>Datos al '+A.corte+'. Lo subido después se verá en la próxima actualización. Los resultados del Cierre son preliminares.</small></p>');
+      caja.innerHTML='<summary>⚠ Cierre DIA 2026: '+titulo+'<span></span></summary><div class="cuerpo">'+p.join('')+'</div>';
+    }
+    document.getElementById('aviso-cierre')?.remove();
+    document.querySelector('#navbar .header').after(caja);
+  }).catch(()=>{});
+}
+// se muestra al entrar; el administrador solo ve la nota de datos preliminares
+const _startDashboard = startDashboard;
+startDashboard = function(){ _startDashboard.apply(this, arguments); mostrarAvisoCierre(IS_ADMIN ? null : SESSION_RBD); };
+</script>
+<!-- /AVISO-CIERRE -->
 </body>
 </html>
