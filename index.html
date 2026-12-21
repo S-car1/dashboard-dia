@@ -3596,22 +3596,20 @@ function mostrarAvisoCierre(rbd){
   fetch('avisos_cierre.json').then(r=>r.json()).then(A=>{
     const a=A.col[rbd], caja=document.createElement(a?'details':'div');
     caja.id='aviso-cierre';
-    if(!a){ caja.className='solo-nota'; caja.textContent='Cierre 2026: datos preliminares al '+A.corte+'. Los promedios de comuna y SLEP todavía no incluyen a todos los establecimientos.'; }
+    if(!a){ caja.className='solo-nota'; caja.textContent='Cierre 2026: datos al '+A.corte+'. El período de aplicación ya cerró; los promedios de comuna y SLEP pueden cambiar si algún establecimiento sube archivos pendientes.'; }
     else{
       const f=Object.entries(a.faltan), n=f.reduce((s,x)=>s+x[1].length,0), p=[];
-      const titulo=[n?(n===1?'falta 1 archivo':'faltan '+n+' archivos'):'', a.bajo.length?(a.bajo.length===1?'1 curso':a.bajo.length+' cursos')+' bajo el 80% de estudiantes evaluados':''].filter(Boolean).join(' y ');
-      if(a.pdf) p.push('<p><b>En su carpeta hay archivos PDF.</b> Para cargar los resultados necesitamos el <b>Excel</b> de resultados por estudiante de cada curso.</p>');
-      if(n) p.push('<p><b>Archivos que faltan</b></p>'+f.map(([k,v])=>'<p>'+k+': '+v.join(', ')+'</p>').join(''));
-      if(a.bajo.length){ const g={}; a.bajo.forEach(([c,s,e,m])=>(g[c]=g[c]||[]).push(s+' '+Math.round(e/m*100)+'%'));
-        p.push('<p><b>Cursos bajo el 80% de estudiantes:</b> '+Object.entries(g).map(([c,x])=>c+' ('+x.join(', ')+')').join(' · ')+'. Si evalúan a más, descarguen el Excel de nuevo y reemplácenlo.</p>'); }
-      p.push('<p>Plazo de la Agencia: <b>viernes 18 de diciembre</b>. Suba los archivos a la carpeta del enlace que recibió por correo (<a href="https://youtu.be/FffOsziybRY" target="_blank" rel="noopener">ver video de cómo hacerlo</a>). Dudas: <a href="mailto:sebastian.carcamo@edudelpino.gob.cl?subject='+encodeURIComponent('DIA Cierre 2026 - RBD '+rbd)+'">sebastian.carcamo@edudelpino.gob.cl</a></p><p><small>Datos al '+A.corte+'. Lo subido después se verá en la próxima actualización. Los resultados del Cierre son preliminares.</small></p>');
+      const es12=c=>/^[12]° /.test(c), n12=f.reduce((s,x)=>s+x[1].filter(es12).length,0);
+      const titulo=(n===1?'falta 1 archivo':'faltan '+n+' archivos')+(n12?' ('+n12+' de 1° y 2° básico)':'');
+      p.push('<p><b>Nos faltan los archivos de resultados (Excel) de estos cursos:</b></p>'+f.map(([k,v])=>'<p>'+k+': '+v.map(c=>es12(c)?'<b>'+c+'</b>':c).join(', ')+'</p>').join(''));
+      p.push('<p>Suba los archivos a la carpeta del enlace que recibió por correo (<a href="https://youtu.be/FffOsziybRY" target="_blank" rel="noopener">ver video de cómo hacerlo</a>). Dudas: <a href="mailto:sebastian.carcamo@edudelpino.gob.cl?subject='+encodeURIComponent('DIA Cierre 2026 - RBD '+rbd)+'">sebastian.carcamo@edudelpino.gob.cl</a></p><p><small>Datos al '+A.corte+'. Lo subido después se verá en la próxima actualización.</small></p>');
       caja.innerHTML='<summary>⚠ Cierre DIA 2026: '+titulo+'<span></span></summary><div class="cuerpo">'+p.join('')+'</div>';
     }
     document.getElementById('aviso-cierre')?.remove();
     document.querySelector('#navbar .header').after(caja);
   }).catch(()=>{});
 }
-// se muestra al entrar; el administrador solo ve la nota de datos preliminares
+// se muestra al entrar; el administrador solo ve la nota general
 const _startDashboard = startDashboard;
 startDashboard = function(){ _startDashboard.apply(this, arguments); mostrarAvisoCierre(IS_ADMIN ? null : SESSION_RBD); };
 </script>
